@@ -107,7 +107,8 @@ IMPORTANT RULES:
 4. Always write 2-3 verses, 1 pre-chorus, 1 chorus, 1 bridge, 1 outro
 5. The song must feel COMPLETE and PROFESSIONAL
 6. Dreamina prompt must be EXTREMELY DETAILED
-7. Suno Style must be in bullet-point LIST format"""
+7. Suno Style must be in bullet-point LIST format
+8. Title must NOT have any quotes around it — just plain text"""
 
 
 class AIGenerator:
@@ -254,7 +255,12 @@ Generate the complete package now."""
                 return match.group(1).strip()
             return ""
 
-        result["title"] = extract("TITLE") or "Untitled Song"
+        raw_title = extract("TITLE") or "Untitled Song"
+        # Remove surrounding quotes (single, double, smart quotes)
+        raw_title = raw_title.strip("\"'")
+        for q in ["\u2018", "\u2019", "\u201c", "\u201d"]:
+            raw_title = raw_title.strip(q)
+        result["title"] = raw_title
         result["key"] = extract("KEY") or "C major"
         result["tempo"] = extract("TEMPO") or "80 BPM"
         result["progression"] = extract("PROGRESSION") or "C - G - Am - F"
