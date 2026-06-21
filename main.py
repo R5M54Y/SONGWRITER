@@ -938,7 +938,7 @@ class SongWriterApp(ctk.CTk):
             self.after(0, self._on_error, str(e))
     def _on_result(self, result):
         title = result.get("title", "Untitled")
-        lyrics = result.get("lyrics_with_chords", "")
+        lyrics = result.get("lyrics_only", "")
         chords = result.get("chords_separate", "")
         style = result.get("suno_style", "")
         dreamina_pos = result.get("dreamina_positive", "")
