@@ -88,7 +88,8 @@ OUTPUT FORMAT:
 * Tempo: [BPM]
 * Key: [key]
 * Vocal Style: [detailed vocal description with voice type]
-* Vocalist: [gender or duet]
+* Vocalist: [language] [gender]  (e.g. Indonesian Female, English Male)
+* Vocal Age: [age group — e.g. Anak-anak, Remaja, or Dewasa]
 * Instruments: [instrument list, comma separated]
 * Production: [production style, reverb, etc]
 * Energy: [energy level description]
@@ -127,7 +128,7 @@ class AIGenerator:
         """Check if API is configured."""
         return bool(self.api_key) and self.client is not None
 
-    def generate_song(self, genre, subgenre, mood, language, gender, voice_type, theme=""):
+    def generate_song(self, genre, subgenre, mood, language, gender, voice_type, voice_age="Dewasa", theme=""):
         """
         Generate a complete song package via OpenRouter API.
         Raises RuntimeError on failure.
@@ -136,7 +137,7 @@ class AIGenerator:
             raise RuntimeError("No API key configured")
 
         user_prompt = self._build_prompt(
-            genre, subgenre, mood, language, gender, voice_type, theme
+            genre, subgenre, mood, language, gender, voice_type, voice_age, theme
         )
 
         last_error = None
@@ -181,7 +182,7 @@ class AIGenerator:
         print(safe_msg)
         raise RuntimeError(last_error)
 
-    def _build_prompt(self, genre, subgenre, mood, language, gender, voice_type, theme):
+    def _build_prompt(self, genre, subgenre, mood, language, gender, voice_type, voice_age, theme):
         """Build the user prompt for the AI."""
         lang_map = {
             "english": "English", "spanish": "Spanish", "french": "French",
@@ -219,7 +220,11 @@ class AIGenerator:
         mood_text = mood_descriptions.get(mood, mood)
         lang_text = lang_map.get(language, language)
         voice_desc = voice_type_descriptions.get(voice_type.lower(), voice_type)
-        gender_text = {"female": "Female vocalist", "male": "Male vocalist", "duet": "Male-Female duet"}.get(gender, gender)
+        if gender == "duet":
+            gender_text = f"{lang_text} Male-Female Duet"
+        else:
+            gender_text = f"{lang_text} {gender.capitalize()} vocalist"
+        age_text = {"Anak-anak": "young child's voice, bright and innocent", "Remaja": "teenage voice, fresh and energetic", "Dewasa": "adult voice, mature and experienced"}.get(voice_age, voice_age)
 
         prompt = f"""Create a COMPLETE original {genre_text} song.
 
@@ -228,6 +233,7 @@ Subgenre: {subgenre if subgenre else 'None (general)'}
 Mood: {mood_text}
 Language: {lang_text} (ALL lyrics MUST be written entirely in {lang_text})
 Vocalist: {gender_text}
+Voice Age: {voice_age} -- {age_text}
 Voice Type: {voice_type} -- {voice_desc}
 """
         if theme:

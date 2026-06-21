@@ -28,7 +28,7 @@ import customtkinter as ctk
 from tkinter import messagebox
 
 from genre_catalog import ALL_GENRES, GENRE_CATALOG
-from universal_engine import SongWriterEngine, MOODS, VOICE_TYPES
+from universal_engine import SongWriterEngine, MOODS, VOICE_TYPES, VOICE_AGES
 from lyric_banks import LANGUAGE_NAMES
 
 try:
@@ -289,6 +289,21 @@ class SongWriterApp(ctk.CTk):
         for val, lbl in [("female", "👩 Female"), ("male", "👨 Male"), ("duet", "👫 Duet")]:
             rb = ctk.CTkRadioButton(
                 gen_frame, text=lbl, variable=self.gender_var, value=val,
+                font=ctk.CTkFont("Segoe UI", 10),
+                fg_color=self.colors["accent"],
+                hover_color=self.colors["accent_hover"]
+            )
+            rb.pack(side="left", padx=(0, 10))
+
+        # ── Voice Age ──
+        section("🧒 USIA VOKAL")
+        age_frame = ctk.CTkFrame(settings_frame, fg_color="transparent")
+        age_frame.pack(fill="x", padx=12, pady=(0, 4))
+
+        self.age_var = ctk.StringVar(value="Dewasa")
+        for val, lbl in [("Anak-anak", "🧸 Anak"), ("Remaja", "🧑 Remaja"), ("Dewasa", "👨 Dewasa")]:
+            rb = ctk.CTkRadioButton(
+                age_frame, text=lbl, variable=self.age_var, value=val,
                 font=ctk.CTkFont("Segoe UI", 10),
                 fg_color=self.colors["accent"],
                 hover_color=self.colors["accent_hover"]
@@ -898,6 +913,7 @@ class SongWriterApp(ctk.CTk):
         subgenre = self.subgenre_var.get() or None
         gender = self.gender_var.get()
         voice_type = self.voice_var.get()
+        voice_age = self.age_var.get()
         tema = self.tema_entry.get("0.0", "end").strip()
         if tema in ["", "Contoh: perjuangan anak rantau..."]:
             tema = ""
@@ -906,18 +922,18 @@ class SongWriterApp(ctk.CTk):
 
         thread = threading.Thread(
             target=self._generate_thread,
-            args=(api_key, genre, subgenre, mood, language, gender, voice_type, tema)
+            args=(api_key, genre, subgenre, mood, language, gender, voice_type, voice_age, tema)
         )
         thread.daemon = True
         thread.start()
 
-    def _generate_thread(self, api_key, genre, subgenre, mood, language, gender, voice_type, tema):
+    def _generate_thread(self, api_key, genre, subgenre, mood, language, gender, voice_type, voice_age, tema):
         try:
             self.after(0, self.log, "AI", "Calling OpenRouter API (DeepSeek Chat Free)...")
             engine = SongWriterEngine(
                 genre=genre, mood=mood, subgenre=subgenre,
                 tema_kustom=tema, gender=gender, language=language,
-                voice_type=voice_type, api_key=api_key
+                voice_type=voice_type, voice_age=voice_age, api_key=api_key
             )
             result = engine.generate()
             is_ai = result.get("is_ai_generated", False)

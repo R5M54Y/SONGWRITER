@@ -32,6 +32,9 @@ MOODS = [
 # Voice types
 VOICE_TYPES = ["Soprano", "Mezzo-soprano", "Alto", "Tenor", "Baritone", "Bass"]
 
+# Voice age groups
+VOICE_AGES = ["Anak-anak", "Remaja", "Dewasa"]
+
 
 class SongWriterEngine:
     """Mesin serba bisa untuk semua genre musik, multi-bahasa.
@@ -41,7 +44,7 @@ class SongWriterEngine:
 
     def __init__(self, genre="Pop", mood="Sendu (Patah Hati)", subgenre=None,
                  tema_kustom="", gender="female", language="indonesian",
-                 voice_type="Soprano", api_key=""):
+                 voice_type="Soprano", voice_age="Dewasa", api_key=""):
         self.genre_name = genre
         self.mood_key = mood
         self.subgenre = subgenre
@@ -49,6 +52,7 @@ class SongWriterEngine:
         self.gender = gender
         self.language = language
         self.voice_type = voice_type
+        self.voice_age = voice_age
         self.api_key = api_key
 
         # AI generator (Gemini)
@@ -96,6 +100,7 @@ class SongWriterEngine:
                     language=self.language,
                     gender=self.gender,
                     voice_type=self.voice_type,
+                    voice_age=self.voice_age,
                     theme=self.tema_kustom,
                 )
                 if result is None:
