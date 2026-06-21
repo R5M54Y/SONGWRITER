@@ -1,4 +1,4 @@
-# 🎵 SongWriter Studio — by Raka "Si Goyang" Pratama
+# 🎵 SongWriter Studio
 
 **Aplikasi pembantu penulisan lagu multi-genre dengan GUI modern.**
 Bisa generate lirik, chord guitar, style prompt Suno AI, dan prompt Dreamina untuk cover art.
@@ -104,11 +104,6 @@ pyinstaller --onefile --windowed --name "SongWriterStudio" ^
 ```
 
 Hasil `.exe` ada di folder `dist/`.
-
-## 👨‍🎤 Tentang Creator
-
-> **Raka "Si Goyang" Pratama** — Maestro Musik dengan 20+ tahun pengalaman.
-> "Every song is a world. Every melody is a story."
 
 ## 📄 Lisensi
 
