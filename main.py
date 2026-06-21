@@ -193,142 +193,163 @@ class SongWriterApp(ctk.CTk):
         # Right: Live Log panel
         self._build_log_panel(body)
 
-    # ═══════════════════ SETTINGS (No scroll) ═══════════════════
+    # ═══════════════════ SETTINGS (Compact) ═══════════════════
 
     def _build_settings(self, parent):
-        """Left panel: settings using plain CTkFrame (no scroll needed when maximized)."""
-        # Width calculation to fit all content
+        """Left panel: compact settings layout — all visible, generate button always in view."""
         settings_frame = ctk.CTkFrame(
             parent, fg_color=self.colors["card"],
             border_width=1, border_color=self.colors["card_border"],
-            corner_radius=8, width=360
+            corner_radius=8, width=340
         )
-        settings_frame.grid(row=0, column=0, sticky="nsw", padx=(0, 12), pady=0)
+        settings_frame.grid(row=0, column=0, sticky="nsw", padx=(0, 10), pady=0)
 
-        # ── SECTION LABEL helper ──
-        def section(text, color=None):
+        # ── Compact section label helper ──
+        def section(text):
             lbl = ctk.CTkLabel(
                 settings_frame, text=text,
-                font=ctk.CTkFont("Segoe UI", 11, "bold"),
-                text_color=color or self.colors["text"],
-                anchor="w"
+                font=ctk.CTkFont("Segoe UI", 9, "bold"),
+                text_color=self.colors["text_secondary"], anchor="w"
             )
-            lbl.pack(fill="x", padx=12, pady=(10, 2))
+            lbl.pack(fill="x", padx=12, pady=(6, 1))
             return lbl
 
-        # Title
+        def combo(parent_frame, var, values, cmd=None, h=28):
+            return ctk.CTkComboBox(
+                parent_frame, variable=var, values=values,
+                state="readonly", command=cmd,
+                height=h, dropdown_font=ctk.CTkFont("Segoe UI", 10),
+                font=ctk.CTkFont("Segoe UI", 10),
+                fg_color="#0d0d20", border_width=1,
+                border_color=self.colors["card_border"],
+                corner_radius=4
+            )
+
+        # ── Title ──
+        title_row = ctk.CTkFrame(settings_frame, fg_color="transparent")
+        title_row.pack(fill="x", padx=12, pady=(8, 4))
+
         ctk.CTkLabel(
-            settings_frame, text="⚙️ SETTINGS",
-            font=ctk.CTkFont("Segoe UI", 16, "bold"),
+            title_row, text="⚙️ SETTINGS",
+            font=ctk.CTkFont("Segoe UI", 14, "bold"),
             text_color=self.colors["gold"]
-        ).pack(fill="x", padx=12, pady=(14, 4))
+        ).pack(side="left")
 
-        # ── Genre ──
-        section("🎸 GENRE")
+        # ── Row 1: Genre + Subgenre side by side ──
+        row1 = ctk.CTkFrame(settings_frame, fg_color="transparent")
+        row1.pack(fill="x", padx=12, pady=(0, 2))
+        row1.grid_columnconfigure(0, weight=1)
+        row1.grid_columnconfigure(1, weight=1)
+
+        ctk.CTkLabel(row1, text="🎸 GENRE",
+                      font=ctk.CTkFont("Segoe UI", 9, "bold"),
+                      text_color=self.colors["text_secondary"]).grid(row=0, column=0, sticky="w", padx=(0, 6))
+        ctk.CTkLabel(row1, text="🔽 SUB",
+                      font=ctk.CTkFont("Segoe UI", 9, "bold"),
+                      text_color=self.colors["text_secondary"]).grid(row=0, column=1, sticky="w")
+
         self.genre_var = ctk.StringVar(value=ALL_GENRES[0])
-        self.genre_combo = ctk.CTkComboBox(
-            settings_frame, variable=self.genre_var, values=ALL_GENRES,
-            state="readonly", command=self._on_genre_change,
-            height=32, dropdown_font=ctk.CTkFont("Segoe UI", 11)
-        )
-        self.genre_combo.pack(fill="x", padx=12, pady=(0, 2))
+        self.genre_combo = combo(row1, self.genre_var, ALL_GENRES, cmd=self._on_genre_change)
+        self.genre_combo.grid(row=1, column=0, sticky="ew", padx=(0, 4))
 
-        self.genre_desc = ctk.CTkLabel(
-            settings_frame, text=self._genre_desc(ALL_GENRES[0]),
-            font=ctk.CTkFont("Segoe UI", 8, slant="italic"),
-            text_color=self.colors["text_secondary"], justify="left"
-        )
-        self.genre_desc.pack(fill="x", padx=14, pady=(0, 4))
-
-        # ── Subgenre ──
-        section("🔽 SUB-GENRE")
         self.subgenre_var = ctk.StringVar(value="")
-        self.subgenre_combo = ctk.CTkComboBox(
-            settings_frame, variable=self.subgenre_var, values=[""],
-            state="readonly", height=32,
-            dropdown_font=ctk.CTkFont("Segoe UI", 11)
-        )
-        self.subgenre_combo.pack(fill="x", padx=12, pady=(0, 4))
+        self.subgenre_combo = combo(row1, self.subgenre_var, [""])
+        self.subgenre_combo.grid(row=1, column=1, sticky="ew")
         self._refresh_subgenres()
 
-        # ── Mood ──
-        section("🎭 MOOD")
-        self.mood_var = ctk.StringVar(value=MOODS[0])
-        ctk.CTkComboBox(
-            settings_frame, variable=self.mood_var, values=MOODS,
-            state="readonly", height=32,
-            dropdown_font=ctk.CTkFont("Segoe UI", 11)
-        ).pack(fill="x", padx=12, pady=(0, 4))
+        # Genre description — subtle one-liner
+        self.genre_desc = ctk.CTkLabel(
+            settings_frame, text=self._genre_desc(ALL_GENRES[0]),
+            font=ctk.CTkFont("Segoe UI", 7, slant="italic"),
+            text_color=self.colors["text_secondary"], justify="left"
+        )
+        self.genre_desc.pack(fill="x", padx=14, pady=(0, 2))
 
-        # ── Language ──
-        section("🌐 BAHASA")
+        # ── Row 2: Mood + Language side by side ──
+        row2 = ctk.CTkFrame(settings_frame, fg_color="transparent")
+        row2.pack(fill="x", padx=12, pady=(0, 2))
+        row2.grid_columnconfigure(0, weight=1)
+        row2.grid_columnconfigure(1, weight=1)
+
+        ctk.CTkLabel(row2, text="🎭 MOOD",
+                      font=ctk.CTkFont("Segoe UI", 9, "bold"),
+                      text_color=self.colors["text_secondary"]).grid(row=0, column=0, sticky="w", padx=(0, 6))
+        ctk.CTkLabel(row2, text="🌐 BAHASA",
+                      font=ctk.CTkFont("Segoe UI", 9, "bold"),
+                      text_color=self.colors["text_secondary"]).grid(row=0, column=1, sticky="w")
+
+        self.mood_var = ctk.StringVar(value=MOODS[0])
+        combo(row2, self.mood_var, MOODS).grid(row=1, column=0, sticky="ew", padx=(0, 4))
+
         self.lang_var = ctk.StringVar()
         default_lang = LANG_DISPLAY_VALUES[LANG_DISPLAY_KEYS.index("indonesian")] if "indonesian" in LANG_DISPLAY_KEYS else LANG_DISPLAY_VALUES[0]
         self.lang_var.set(default_lang)
-        ctk.CTkComboBox(
-            settings_frame, variable=self.lang_var, values=LANG_DISPLAY_VALUES,
-            state="readonly", height=32,
-            dropdown_font=ctk.CTkFont("Segoe UI", 11)
-        ).pack(fill="x", padx=12, pady=(0, 4))
+        combo(row2, self.lang_var, LANG_DISPLAY_VALUES).grid(row=1, column=1, sticky="ew")
 
-        # ── Voice Type ──
+        # ── Row 3: Voice Type ──
         section("🎤 JENIS SUARA")
         self.voice_var = ctk.StringVar(value=VOICE_TYPES[0])
-        ctk.CTkComboBox(
-            settings_frame, variable=self.voice_var, values=VOICE_TYPES,
-            state="readonly", height=32,
-            dropdown_font=ctk.CTkFont("Segoe UI", 11)
-        ).pack(fill="x", padx=12, pady=(0, 4))
+        combo(settings_frame, self.voice_var, VOICE_TYPES).pack(fill="x", padx=12, pady=(0, 2))
 
-        # ── Gender ──
-        section("👤 VOKALIS")
-        gen_frame = ctk.CTkFrame(settings_frame, fg_color="transparent")
-        gen_frame.pack(fill="x", padx=12, pady=(0, 4))
+        # ── Row 4: Gender + Age side by side ──
+        row4 = ctk.CTkFrame(settings_frame, fg_color="transparent")
+        row4.pack(fill="x", padx=12, pady=(0, 2))
 
+        # Gender radio (left half)
+        gen_frame = ctk.CTkFrame(row4, fg_color="transparent")
+        gen_frame.pack(side="left", fill="x", expand=True)
+        ctk.CTkLabel(gen_frame, text="👤 VOKALIS",
+                      font=ctk.CTkFont("Segoe UI", 9, "bold"),
+                      text_color=self.colors["text_secondary"]).pack(anchor="w")
+        gen_inner = ctk.CTkFrame(gen_frame, fg_color="transparent")
+        gen_inner.pack(fill="x", pady=(1, 0))
         self.gender_var = ctk.StringVar(value="female")
-        for val, lbl in [("female", "👩 Female"), ("male", "👨 Male"), ("duet", "👫 Duet")]:
+        for val, lbl in [("female", "👩"), ("male", "👨"), ("duet", "👫")]:
             rb = ctk.CTkRadioButton(
-                gen_frame, text=lbl, variable=self.gender_var, value=val,
-                font=ctk.CTkFont("Segoe UI", 10),
+                gen_inner, text=lbl, variable=self.gender_var, value=val,
+                font=ctk.CTkFont("Segoe UI", 9),
                 fg_color=self.colors["accent"],
                 hover_color=self.colors["accent_hover"]
             )
-            rb.pack(side="left", padx=(0, 10))
+            rb.pack(side="left", padx=(0, 6))
 
-        # ── Voice Age ──
-        section("🧒 USIA VOKAL")
-        age_frame = ctk.CTkFrame(settings_frame, fg_color="transparent")
-        age_frame.pack(fill="x", padx=12, pady=(0, 4))
-
+        # Age radio (right half)
+        age_frame = ctk.CTkFrame(row4, fg_color="transparent")
+        age_frame.pack(side="right", fill="x", expand=True)
+        ctk.CTkLabel(age_frame, text="🧒 USIA",
+                      font=ctk.CTkFont("Segoe UI", 9, "bold"),
+                      text_color=self.colors["text_secondary"]).pack(anchor="w")
+        age_inner = ctk.CTkFrame(age_frame, fg_color="transparent")
+        age_inner.pack(fill="x", pady=(1, 0))
         self.age_var = ctk.StringVar(value="Dewasa")
-        for val, lbl in [("Anak-anak", "🧸 Anak"), ("Remaja", "🧑 Remaja"), ("Dewasa", "👨 Dewasa")]:
+        for val, lbl in [("Anak-anak", "🧸"), ("Remaja", "🧑"), ("Dewasa", "👨")]:
             rb = ctk.CTkRadioButton(
-                age_frame, text=lbl, variable=self.age_var, value=val,
-                font=ctk.CTkFont("Segoe UI", 10),
+                age_inner, text=lbl, variable=self.age_var, value=val,
+                font=ctk.CTkFont("Segoe UI", 9),
                 fg_color=self.colors["accent"],
                 hover_color=self.colors["accent_hover"]
             )
-            rb.pack(side="left", padx=(0, 10))
+            rb.pack(side="left", padx=(0, 6))
 
         # ── Theme ──
         section("✏️ TEMA (Opsional)")
         self.tema_entry = ctk.CTkTextbox(
-            settings_frame, height=55,
-            font=ctk.CTkFont("Segoe UI", 10),
+            settings_frame, height=38,
+            font=ctk.CTkFont("Segoe UI", 9),
             fg_color="#0d0d20", border_width=1,
             border_color=self.colors["card_border"],
             corner_radius=4
         )
-        self.tema_entry.pack(fill="x", padx=12, pady=(0, 8))
+        self.tema_entry.pack(fill="x", padx=12, pady=(0, 4))
         self.tema_entry.insert("0.0", "Contoh: perjuangan anak rantau...")
 
         # ── Generate ──
         self.generate_btn = ctk.CTkButton(
             settings_frame, text="🔥 GENERATE NOW!",
-            font=ctk.CTkFont("Segoe UI", 15, "bold"),
+            font=ctk.CTkFont("Segoe UI", 14, "bold"),
             fg_color=self.colors["accent"],
             hover_color=self.colors["accent_hover"],
-            height=44, corner_radius=6,
+            height=38, corner_radius=6,
             command=self._on_generate
         )
         self.generate_btn.pack(fill="x", padx=12, pady=(6, 14))
