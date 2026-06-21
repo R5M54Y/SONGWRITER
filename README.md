@@ -26,13 +26,10 @@ Cukup download dan jalankan! Works on Windows 10/11.
 ## 🚀 Cara Pakai (Source Code)
 
 ```bash
-# 1. Masuk ke folder
-cd "d:/SUNO MUSIC/dangdut_workshop"
-
-# 2. Install dependencies
+# 1. Install dependencies
 pip install -r requirements.txt
 
-# 3. Jalankan
+# 2. Jalankan
 python main.py
 ```
 
