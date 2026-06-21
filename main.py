@@ -3,7 +3,7 @@ SongWriter Studio — Main Application v2 (Modern UI)
 Built with CustomTkinter for a modern, clean interface.
 Built by: RHIE
 
-AI: Groq (Llama 3.3 70B) — free tier, no credit card needed
+AI: OpenRouter (DeepSeek Chat) — via API key
 """
 
 import sys
@@ -153,9 +153,17 @@ class SongWriterApp(ctk.CTk):
                       font=ctk.CTkFont("Segoe UI", 10),
                       text_color=self.colors["cyan"]).pack(side="left", padx=(8, 0))
 
-        # Right: Status
+        # Right: Status + API button
         status_frame = ctk.CTkFrame(header, fg_color="transparent")
         status_frame.grid(row=0, column=1, sticky="e", padx=16, pady=10)
+
+        self.api_btn = ctk.CTkButton(
+            status_frame, text="🔑 API", width=52, height=26,
+            font=ctk.CTkFont("Segoe UI", 9, "bold"),
+            fg_color=self.colors["purple"], hover_color="#c084fc",
+            corner_radius=4, command=self._show_api_settings_modal
+        )
+        self.api_btn.pack(side="right", padx=(0, 8))
 
         self.status_dot = ctk.CTkLabel(status_frame, text="●",
                                         font=ctk.CTkFont("Segoe UI", 14),
@@ -600,14 +608,14 @@ class SongWriterApp(ctk.CTk):
         # ── Link button (Bootstrap link style) ──
         link_btn = ctk.CTkButton(
             inner,
-            text="  console.groq.com  →  API Keys  →  Create API Key",
+            text="  openrouter.ai/keys  →  Get your FREE API Key",
             font=ctk.CTkFont("Segoe UI", 10),
             fg_color="#212529",  # Bootstrap dark
             hover_color="#373b3e",
             border_width=1,
             border_color="#0dcaf0",  # Bootstrap info
             height=36, anchor="w",
-            command=lambda: webbrowser.open("https://console.groq.com/keys")
+            command=lambda: webbrowser.open("https://openrouter.ai/keys")
         )
         link_btn.pack(fill="x")
 
@@ -706,6 +714,160 @@ class SongWriterApp(ctk.CTk):
 
         # Bindings
         key_entry.bind("<Return>", lambda e: validate_and_save())
+
+    # ═══════════════════ API SETTINGS MODAL ═══════════════════
+
+    def _show_api_settings_modal(self):
+        """
+        Reuse the Bootstrap modal style to let user CHANGE API key anytime.
+        Cancel button just closes (does NOT quit). Pre-fills current key.
+        """
+        overlay = ctk.CTkFrame(self, fg_color="#000000", corner_radius=0)
+        overlay.place(relx=0, rely=0, relwidth=1, relheight=1)
+        overlay.lift()
+
+        modal = ctk.CTkFrame(
+            overlay, fg_color="#1e1e2e",
+            border_width=0, corner_radius=12,
+            width=520, height=420
+        )
+        modal.place(relx=0.5, rely=0.5, anchor="center")
+        modal.configure(width=520, height=420)
+
+        inner = ctk.CTkFrame(modal, fg_color="transparent")
+        inner.pack(fill="both", expand=True, padx=28, pady=24)
+
+        ctk.CTkLabel(
+            inner, text="🔑 Change API Key",
+            font=ctk.CTkFont("Segoe UI", 20, "bold"),
+            text_color="#f8f9fa"
+        ).pack(anchor="w")
+
+        ctk.CTkLabel(
+            inner, text="",
+            font=ctk.CTkFont("Segoe UI", 4)
+        ).pack()
+
+        ctk.CTkLabel(
+            inner,
+            text="Update your OpenRouter API key here.\n"
+                 "The key is saved automatically so you won't need to re-enter it next time.",
+            font=ctk.CTkFont("Segoe UI", 11),
+            text_color="#adb5bd",
+            justify="left"
+        ).pack(anchor="w")
+
+        ctk.CTkLabel(
+            inner, text="",
+            font=ctk.CTkFont("Segoe UI", 6)
+        ).pack()
+
+        # ── Link button ──
+        link_btn = ctk.CTkButton(
+            inner,
+            text="  openrouter.ai/keys  →  Get your FREE API Key",
+            font=ctk.CTkFont("Segoe UI", 10),
+            fg_color="#212529",
+            hover_color="#373b3e",
+            border_width=1,
+            border_color="#0dcaf0",
+            height=36, anchor="w",
+            command=lambda: webbrowser.open("https://openrouter.ai/keys")
+        )
+        link_btn.pack(fill="x")
+
+        ctk.CTkLabel(
+            inner, text="",
+            font=ctk.CTkFont("Segoe UI", 6)
+        ).pack()
+
+        # ── Input field ──
+        ctk.CTkLabel(
+            inner, text="API Key",
+            font=ctk.CTkFont("Segoe UI", 10, "bold"),
+            text_color="#ced4da",
+            anchor="w"
+        ).pack(fill="x")
+
+        key_entry = ctk.CTkEntry(
+            inner, placeholder_text="Paste your OpenRouter API key here...",
+            font=ctk.CTkFont("Consolas", 13),
+            show="•", height=38,
+            fg_color="#0d0d20",
+            border_width=1,
+            border_color="#495057",
+            corner_radius=4
+        )
+        key_entry.pack(fill="x", pady=(4, 0))
+
+        # Pre-fill with current key
+        if self._api_key:
+            key_entry.insert("0", self._api_key)
+
+        key_entry.focus_set()
+
+        error_label = ctk.CTkLabel(
+            inner, text="",
+            font=ctk.CTkFont("Segoe UI", 10),
+            text_color="#dc3545",
+            anchor="w"
+        )
+        error_label.pack(fill="x")
+
+        ctk.CTkLabel(
+            inner, text="",
+            font=ctk.CTkFont("Segoe UI", 4)
+        ).pack()
+
+        # ── Footer ──
+        footer = ctk.CTkFrame(inner, fg_color="transparent")
+        footer.pack(fill="x", side="bottom", pady=(8, 0))
+
+        def cancel():
+            overlay.destroy()
+
+        def save():
+            key = key_entry.get().strip()
+            if not key:
+                error_label.configure(text="⚠️ API key cannot be empty.")
+                return
+            if len(key) < 10:
+                error_label.configure(text="⚠️ Key looks too short. Double-check it.")
+                return
+            save_config({"openrouter_api_key": key})
+            self._api_key = key
+            self.status_label.configure(
+                text="🔑 API Key updated!",
+                text_color=self.colors["green"]
+            )
+            self.log("API", "OpenRouter API key changed via settings modal")
+            overlay.destroy()
+
+        # Cancel
+        cancel_btn = ctk.CTkButton(
+            footer, text="Cancel",
+            font=ctk.CTkFont("Segoe UI", 11),
+            fg_color="#6c757d",
+            hover_color="#5c636a",
+            height=36, width=90,
+            corner_radius=4,
+            command=cancel
+        )
+        cancel_btn.pack(side="left")
+
+        # Save
+        save_btn = ctk.CTkButton(
+            footer, text="Save changes",
+            font=ctk.CTkFont("Segoe UI", 11, "bold"),
+            fg_color="#0d6efd",  # Bootstrap primary
+            hover_color="#0b5ed7",
+            height=36, width=120,
+            corner_radius=4,
+            command=save
+        )
+        save_btn.pack(side="right")
+
+        key_entry.bind("<Return>", lambda e: save())
 
     def _force_close(self):
         try:
