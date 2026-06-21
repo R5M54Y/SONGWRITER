@@ -59,28 +59,28 @@ OUTPUT FORMAT:
 
 ---LYRICS---
 [VERSE1]
-[Lyric line 1]
-[Lyric line 2]
+[Am] First lyric line with [F] chords inline
+[G] Second line with [C] embedded chords
 
 [VERSE2]
-[Lyric line 1]
-[Lyric line 2]
+[Am] Next verse with [F] chord markers
+[G] Embedded directly in [C] the text
 
 [PRECHORUS]
-[Lyric line 1]
-[Lyric line 2]
+[Am] Pre-chorus with [F] inline chords
+[G] Leading to the [C] chorus
 
 [CHORUS]
-[Lyric line 1]
-[Lyric line 2]
+[Am] Chorus lyric [F] with chords
+[G] Embedded in the [C] text
 
 [BRIDGE]
-[Lyric line 1]
-[Lyric line 2]
+[Am] Bridge section [F] with chords
+[G] All inline within [C] brackets
 
 [OUTRO]
-[Lyric line 1]
-[Lyric line 2]
+[Am] Outro lyrics [F] with chords
+[G] Inline format [C]
 
 ---SUNO_STYLE---
 * Genre: [main genre], Subgenre: [subgenre]
@@ -103,8 +103,8 @@ OUTPUT FORMAT:
 
 IMPORTANT RULES:
 1. Lyrics MUST be in the requested language
-2. Put chords SEPARATELY under ---CHORDS--- section (NOT interleaved with lyrics)
-3. Lyrics section should only contain lyrics without chords
+2. Put chords INLINE in lyrics within ---LYRICS--- section (e.g., [Am] I hear the wind [F] blowing)
+3. Also provide a separate ---CHORDS--- section with just chord progressions (no lyrics)
 4. Always write 2-3 verses, 1 pre-chorus, 1 chorus, 1 bridge, 1 outro
 5. The song must feel COMPLETE and PROFESSIONAL
 6. Dreamina prompt must be EXTREMELY DETAILED
