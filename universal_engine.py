@@ -139,6 +139,9 @@ class SongWriterEngine:
         tempo = self._get_tempo()
         prog = self._get_chord_progression()
 
+        # Generate hashtags for fallback
+        hashtags = self._generate_hashtags_fallback(genre_name=self.genre_name, mood=self.mood_key, language=self.available_langs, title=judul)
+
         return {
             "title": judul,
             "key": key,
@@ -149,8 +152,100 @@ class SongWriterEngine:
             "suno_style": style,
             "dreamina_positive": dreamina_pos,
             "dreamina_negative": dreamina_neg,
+            "hashtags": hashtags,
             "is_ai_generated": False,
         }
+
+
+    def _generate_hashtags_fallback(self, genre_name, mood, language, title=""):
+        """Generate hashtags for fallback mode based on genre, mood, language."""
+        import re
+        tags = []
+        
+        # Genre-based tags
+        genre_map = {
+            "pop": ["Pop", "PopMusic", "PopSong"],
+            "rock": ["Rock", "RockMusic", "RockBand"],
+            "hiphop": ["HipHop", "Rap", "HipHopMusic"],
+            "rnb": ["RnB", "RnBMusic", "SoulMusic"],
+            "jazz": ["Jazz", "JazzMusic", "SmoothJazz"],
+            "ballad": ["Ballad", "LoveSong", "PopBallad"],
+            "dangdut": ["Dangdut", "DangdutMusic", "IndonesianMusic"],
+            "edm": ["EDM", "ElectronicMusic", "DanceMusic"],
+            "folk": ["Folk", "FolkMusic", "AcousticFolk"],
+            "acoustic": ["Acoustic", "AcousticMusic", "Unplugged"],
+            "indie": ["Indie", "IndieMusic", "IndiePop"],
+            "reggae": ["Reggae", "ReggaeMusic", "IslandVibes"],
+            "country": ["Country", "CountryMusic", "Nashville"],
+            "latin": ["Latin", "LatinMusic", "LatinPop"],
+            "rnb_alternative": ["AlternativeRnB", "NeoSoul", "IndieRnB"],
+        }
+        g = genre_name.lower().replace(" ", "").replace("-", "")
+        tags.extend(genre_map.get(g, ["Music", "Song", "OriginalMusic"]))
+        
+        # Mood-based tags
+        mood_map = {
+            "sendu": ["SadSong", "Melancholy", "Heartbreak"],
+            "semangat": ["Motivational", "Uplifting", "Energy"],
+            "romantis": ["LoveSong", "Romantic", "Valentine"],
+            "satire": ["Satire", "Funny", "Comedy"],
+            "spiritual": ["Worship", "Faith", "Blessed"],
+            "sedih": ["SadSong", "Emotional", "Heartbreak"],
+            "bahagia": ["HappySong", "GoodVibes", "Joyful"],
+            "marah": ["Angry", "Rage", "Fierce"],
+            "tenang": ["Chill", "Relaxing", "Peaceful"],
+            "nostalgia": ["Nostalgic", "Throwback", "Classic"],
+        }
+        ml = mood.lower()
+        for mk, mv in mood_map.items():
+            if mk in ml:
+                tags.extend(mv)
+                break
+        else:
+            tags.extend(["Music", "Song", "Vibes"])
+        
+        # Language tag
+        lang_map = {
+            "indonesian": ["IndonesianMusic", "IndoMusic", "MusikIndo"],
+            "english": ["EnglishSong", "USMusic", "UKMusic"],
+            "japanese": ["JPop", "JapaneseMusic", "AnimeMusic"],
+            "korean": ["KPop", "KoreanMusic", "KoreanPop"],
+            "spanish": ["LatinMusic", "SpanishSong", "MusicaEnEspanol"],
+            "arabic": ["ArabicMusic", "ArabicSong", "MiddleEastern"],
+            "hindi": ["Bollywood", "HindiSong", "IndianMusic"],
+            "mandarin": ["CPop", "ChineseMusic", "MandarinPop"],
+            "thai": ["TPop", "ThaiMusic", "ThaiPop"],
+            "portuguese": ["BrazilianMusic", "PortugueseSong", "MPB"],
+        }
+        lang = language.lower() if language else "indonesian"
+        tags.extend(lang_map.get(lang, ["Music", "Song"]))
+        
+        # Universal tags
+        tags.extend(["NewMusic", "OriginalSong", "FreshMusic"])
+        
+        # Deduplicate (case-insensitive)
+        seen = set()
+        unique_tags = []
+        for t in tags:
+            key = t.lower()
+            if key not in seen:
+                seen.add(key)
+                unique_tags.append(t)
+        
+        # Limit to 15 hashtags
+        result_tags = unique_tags[:15]
+        
+        # Format as hashtag string
+        hashtag_str = " ".join(f"#{t}" for t in result_tags)
+        
+        # Add title-based hashtag if available
+        if title:
+            clean_title = re.sub(r'[^a-zA-Z0-9\s]', '', title).strip()
+            words = clean_title.split()
+            if words and len(words[0]) > 2:
+                hashtag_str += f" #{''.join(w.capitalize() for w in words[:3])}"
+        
+        return hashtag_str
 
     def _random(self, items):
         return random.choice(items) if items else ""

@@ -109,7 +109,23 @@ IMPORTANT RULES:
 5. The song must feel COMPLETE and PROFESSIONAL
 6. Dreamina prompt must be EXTREMELY DETAILED
 7. Suno Style must be in bullet-point LIST format
-8. Title must NOT have any quotes around it — just plain text"""
+8. Title must NOT have any quotes around it — just plain text
+
+CHORD PLACEMENT RULES (critical for musical accuracy):
+9. Each chord change MUST happen on a strong beat (downbeat) — align [Chord] right before the word/syllable where the harmony changes
+10. One chord per measure/line minimum; change chords mid-line when the harmony shifts (e.g., [Am] I hear the wind [F] blowing)
+11. The FIRST chord of a verse should be the tonic (I) — e.g., in C major, start with [C]
+12. Verses: typically I → vi → IV → V or I → V → vi → IV
+13. Pre-chorus: build tension with V or IV chords, often ends on dominant (V)
+14. Chorus: usually starts on I or IV, stronger cadence, ends on V → I resolution
+15. Bridge: explores outside chords (ii, iii, vi, bVII), creates contrast
+16. End each major section (verse/chorus) with a cadence — V → I for full resolution
+17. Place [Chord] at the NATURAL STRESS POINT — where a musician would actually strum the chord change
+18. Adjust progression to genre: Pop/Dance → I-V-vi-IV, Rock → I-IV-V, Ballad → I-vi-IV-V, EDM → vi-IV-I-V, Blues → I7-IV7-V7, Dangdut → Am-G-F-G
+19. Generate a ---HASHTAGS--- section with 15-20 relevant hashtags for social media platforms (TikTok, Instagram, YouTube, Twitter). Include: genre tags, mood tags, language-specific tags, trending tags, and viral-friendly tags. Format as a single block with hashtags separated by newlines, each starting with #. Group them into tiers:
+    TIER 1 (high reach): broad genre + mood hashtags (e.g., #PopMusic #SadSong #NewMusic2026)
+    TIER 2 (niche): subgenre + language + culture hashtags (e.g., #IndonesianPop #DangdutRemix #LaguIndonesia)
+    TIER 3 (viral): trending + engagement hashtags (e.g., #FYP #ViralMusic #SongWriter)"""
 
 
 class AIGenerator:
